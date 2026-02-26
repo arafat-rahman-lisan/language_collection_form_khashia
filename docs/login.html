@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Language Collection - Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="login">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div>
+          <h1>Language Collection</h1>
+          <div class="sub">Admin / Leader / Volunteer access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container" style="grid-template-columns: 1fr;">
+    <section class="card">
+      <h2>Enter Access Code</h2>
+      <p class="note">Example: <b>admin001</b>, <b>lead001</b>, <b>vol001</b> (no password)</p>
+
+      <div class="field">
+        <label>Code</label>
+        <input id="codeInput" type="text" placeholder="Type your code..." />
+      </div>
+
+      <div class="row actions" style="margin-top:12px;">
+        <button class="btn primary" id="btnLogin" type="button">Login</button>
+        <button class="btn" id="btnClear" type="button">Clear</button>
+      </div>
+
+      <div class="hint" id="loginMsg" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = "https://language-api.arafatrahmanlis02.workers.dev/api";
+
+    function setAuth(a){ localStorage.setItem("lc_auth_v1", JSON.stringify(a)); }
+    function msg(t){ document.getElementById("loginMsg").textContent = t || ""; }
+
+    document.getElementById("btnClear").onclick = () => {
+      document.getElementById("codeInput").value = "";
+      msg("");
+    };
+
+    document.getElementById("btnLogin").onclick = async () => {
+      const code = document.getElementById("codeInput").value.trim();
+      if(!code){ msg("Enter a code."); return; }
+
+      try{
+        msg("Checking...");
+        const r = await fetch(API + "/login", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify({ code })
+        });
+        const data = await r.json();
+        if(!r.ok || !data.ok){
+          msg(data.error || "Login failed"); return;
+        }
+
+        setAuth(data);
+
+        if(data.role === "ADMIN") location.href = "admin.html";
+        else if(data.role === "LEADER") location.href = "leader.html";
+        else location.href = "1st.html"; // volunteer goes to page 1
+      }catch(e){
+        msg("Network error: " + e.message);
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin - Export</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="admin">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div>
+          <h1>Admin Panel</h1>
+          <div class="sub">Progress + CSV export</div>
+        </div>
+      </div>
+
+      <div class="pager">
+        <span class="pill" id="userPill">Not logged in</span>
+        <a href="login.html" class="pill" id="btnLogout">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container" style="grid-template-columns: 1fr;">
+    <section class="card">
+      <h2>Progress</h2>
+      <button class="btn" id="btnProgress" type="button">Refresh Progress</button>
+      <pre id="progressBox" class="hint" style="margin-top:10px; white-space:pre-wrap;"></pre>
+
+      <hr style="opacity:.2; margin:16px 0;">
+
+      <h2>Export</h2>
+      <div class="row actions">
+        <button class="btn primary" id="btnExportU" type="button">Download Utterances CSV</button>
+        <button class="btn" id="btnExportS" type="button">Download Speakers CSV</button>
+      </div>
+
+      <p class="hint" style="margin-top:10px;">Download → open in Excel.</p>
+    </section>
+  </main>
+
+  <script>
+    const API = "https://language-api.arafatrahmanlis02.workers.dev/api";
+    function getAuth(){ try{return JSON.parse(localStorage.getItem("lc_auth_v1")||"null")}catch{return null} }
+    function logout(){ localStorage.removeItem("lc_auth_v1"); }
+
+    const auth = getAuth();
+    if(!auth || auth.role !== "ADMIN") location.href="login.html";
+    document.getElementById("userPill").textContent = auth.code + " • ADMIN";
+    document.getElementById("btnLogout").onclick = () => logout();
+
+    async function progress(){
+      const r = await fetch(API + "/admin/progress?code=" + encodeURIComponent(auth.code));
+      const d = await r.json();
+      document.getElementById("progressBox").textContent = JSON.stringify(d, null, 2);
+    }
+    document.getElementById("btnProgress").onclick = progress;
+
+    document.getElementById("btnExportU").onclick = () => {
+      window.open(API + "/admin/export/utterances?code=" + encodeURIComponent(auth.code), "_blank");
+    };
+    document.getElementById("btnExportS").onclick = () => {
+      window.open(API + "/admin/export/speakers?code=" + encodeURIComponent(auth.code), "_blank");
+    };
+
+    progress();
+  </script>
+</body>
+</html>

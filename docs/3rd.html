@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Language Collection - Page 3</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body data-page="3" data-sentence-id="3"
+      data-bn="তোমার নাম কী?"
+      data-en="What is your name?">
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div>
+          <h1>Language Collection (Field Use)</h1>
+          <div class="sub">Speaker is shared • 3 demo pages</div>
+        </div>
+      </div>
+
+      <div class="pager">
+        <span class="pill" id="pagePill">Page</span>
+        <span class="pill" id="userPill">Not logged in</span>
+        <a href="2nd.html">← Prev</a>
+        <a href="1st.html">1</a>
+        <a href="2nd.html">2</a>
+        <a href="3rd.html">3</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="card">
+      <h2>Sentence Collection</h2>
+
+      <form id="pageForm" autocomplete="off">
+        <div class="field">
+          <label>4. Bangla sentence (Given):</label>
+          <input id="banglaGiven" type="text" readonly />
+        </div>
+
+        <div class="field">
+          <label>5. English sentence (Given):</label>
+          <input id="englishGiven" type="text" readonly />
+        </div>
+
+        <div class="card" style="padding:14px; margin-bottom:12px;">
+          <h2>6. Native Sentence (as spoken – write exactly)</h2>
+
+          <div class="field" style="margin-top:10px;">
+            <label>Native sentence (script) — optional:</label>
+            <textarea data-save="nativeSentence" placeholder="(Optional) Write in native script if available..."></textarea>
+            <div class="hint">If the language has no script, leave this empty.</div>
+          </div>
+
+          <div class="field">
+            <label>Romanized (English letters) — recommended:</label>
+            <input type="text" data-save="romanizedEnglish" placeholder="Write pronunciation in English letters..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>7. Romanized (Bangla letters) — recommended:</label>
+          <input type="text" data-save="romanizedBangla" placeholder="বাংলা হরফে উচ্চারণ লিখুন (recommended)..." />
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="padding:14px;">
+            <h2 style="margin-bottom:8px;">8. Audio (upload)</h2>
+
+            <div class="field">
+              <label>Audio recorded?</label>
+              <label class="badge">
+                <input id="audioRecorded" type="checkbox" data-save="audioRecorded" />
+                Checked = Yes
+              </label>
+            </div>
+
+            <div class="field">
+              <label>Upload audio file:</label>
+              <input id="audioFile" type="file" accept="audio/*" />
+              <div class="hint">
+                Audio file naming format:<br>
+                <b>003.wav</b><br>
+                Example: <b>003.wav</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <h2 style="margin-bottom:8px;">9. Emotion / Situation tag</h2>
+            <div class="field">
+              <label>Select one (research tag):</label>
+              <select data-save="emotionTag">
+                <option value="">-- Select --</option>
+                <option value="Neutral / Normal talk">Neutral / Normal talk</option>
+                <option value="Happy / Joy">Happy / Joy</option>
+                <option value="Sad / Low mood">Sad / Low mood</option>
+                <option value="Angry / Annoyed">Angry / Annoyed</option>
+                <option value="Fear / Anxiety">Fear / Anxiety</option>
+                <option value="Surprise / Shock">Surprise / Shock</option>
+                <option value="Respectful / Polite">Respectful / Polite</option>
+                <option value="Friendly / Casual">Friendly / Casual</option>
+                <option value="Requesting help">Requesting help</option>
+                <option value="Urgent / Emergency">Urgent / Emergency</option>
+              </select>
+              <div class="hint">Dropdown avoids confusion for volunteers.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row actions" style="margin-top:12px;">
+          <button class="btn primary" type="button" id="btnSave">Save</button>
+          <button class="btn primary" type="button" id="btnSubmit">Submit (Final)</button>
+          <span class="small">Auto-saves while typing (in this browser).</span>
+        </div>
+      </form>
+    </section>
+
+    <aside class="card speaker-panel" id="speakerPanel">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;">Speaker Details</h2>
+        <span class="locked-badge" id="lockedBadge">Locked</span>
+      </div>
+
+      <p class="note">Before submit: Lock speaker + select consent.</p>
+
+      <div class="row" style="margin-bottom:10px;">
+        <span class="badge" id="consentBadge">Consent: (not set)</span>
+      </div>
+
+      <form id="speakerForm" autocomplete="off">
+        <div class="field">
+          <label>1. Speaker ID:</label>
+          <input id="speakerId" type="text" />
+        </div>
+
+        <div class="field">
+          <label>2. Region / Village:</label>
+          <input id="region" type="text" />
+        </div>
+
+        <div class="field">
+          <label>3. Date:</label>
+          <input id="date" type="date" />
+        </div>
+
+        <div class="row">
+          <button class="btn primary lock-hide" type="button" id="btnLockSpeaker">Lock Speaker</button>
+          <button class="btn danger" type="button" id="btnNewSpeaker">New Speaker</button>
+        </div>
+      </form>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="consentBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+      <h3 id="consentTitle">Speaker Consent (once per speaker)</h3>
+      <p>Please select one option. When you click “New Speaker”, you will be asked again.</p>
+
+      <div class="radio-stack">
+        <label><input type="radio" name="consentChoice" value="Yes (AI + research)" /> Yes (AI + research)</label>
+        <label><input type="radio" name="consentChoice" value="Research only" /> Research only</label>
+        <label><input type="radio" name="consentChoice" value="No" /> No</label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" type="button" id="btnConsentCancel">Close</button>
+        <button class="btn primary" type="button" id="btnConsentSave">Save Consent</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

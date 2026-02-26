@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Leader - Assign Volunteers</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="leader">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div>
+          <h1>Leader Panel</h1>
+          <div class="sub">Create volunteer codes and assign ranges (1–200, 201–400, ...)</div>
+        </div>
+      </div>
+
+      <div class="pager">
+        <span class="pill" id="userPill">Not logged in</span>
+        <a href="login.html" class="pill" id="btnLogout">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container" style="grid-template-columns: 1fr;">
+    <section class="card">
+      <h2>Create Next Volunteer</h2>
+      <p class="note">Default block size is 200. It will generate vol001, vol002… automatically.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Block size</label>
+          <input id="blockSize" type="number" value="200" min="1" />
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn primary" id="btnCreate" type="button">Create Next</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px; margin-top:12px;">
+        <div class="hint" id="result"></div>
+      </div>
+
+      <hr style="opacity:.2; margin:16px 0;">
+
+      <h2>Recent Assignments</h2>
+      <button class="btn" id="btnRefresh" type="button">Refresh</button>
+      <div id="list" class="hint" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = "https://language-api.arafatrahmanlis02.workers.dev/api";
+
+    function getAuth(){ try{return JSON.parse(localStorage.getItem("lc_auth_v1")||"null")}catch{return null} }
+    function logout(){ localStorage.removeItem("lc_auth_v1"); }
+    function setText(id, t){ document.getElementById(id).textContent = t; }
+
+    const auth = getAuth();
+    if(!auth || auth.role !== "LEADER"){
+      location.href = "login.html";
+    } else {
+      setText("userPill", auth.code + " • LEADER");
+    }
+
+    document.getElementById("btnLogout").onclick = () => logout();
+
+    async function refresh(){
+      const r = await fetch(API + "/leader/list?leaderCode=" + encodeURIComponent(auth.code));
+      const d = await r.json();
+      if(!r.ok || !d.ok){ setText("list", d.error || "Failed"); return; }
+      const rows = d.assignments || [];
+      if(!rows.length){ setText("list","No assignments yet."); return; }
+
+      setText("list", rows.map(x =>
+        `• ${x.volunteer_code} → ${x.range_start}-${x.range_end} [${x.status}]`
+      ).join("\n"));
+    }
+
+    document.getElementById("btnRefresh").onclick = refresh;
+
+    document.getElementById("btnCreate").onclick = async () => {
+      const blockSize = parseInt(document.getElementById("blockSize").value || "200", 10);
+      setText("result", "Creating...");
+
+      const r = await fetch(API + "/leader/create-next", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ leaderCode: auth.code, blockSize })
+      });
+
+      const d = await r.json();
+      if(!r.ok || !d.ok){ setText("result", d.error || "Failed"); return; }
+
+      setText("result", `✅ Created: ${d.volunteerCode}\nRange: ${d.range.start}-${d.range.end}`);
+      refresh();
+    };
+
+    refresh();
+  </script>
+</body>
+</html>
